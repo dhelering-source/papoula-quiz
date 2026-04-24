@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz — Papoula Food</title>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;500;600&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Lato', sans-serif;
+    background: #111611;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+
+  .pf-wrap {
+    background: #1a1f1a;
+    width: 100%;
+    max-width: 560px;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  .pf-header {
+    background: #141914;
+    padding: 1.75rem 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border-bottom: 1px solid #2a342a;
+  }
+
+  .pf-logo-text {
+    font-family: 'Raleway', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    color: #e8ede8;
+  }
+  .pf-logo-text span { color: #7ec832; }
+  .pf-logo-dot {
+    display: inline-block;
+    width: 10px; height: 10px;
+    background: #7ec832;
+    border-radius: 50%;
+    margin: 0 1px;
+    vertical-align: middle;
+    position: relative;
+    top: -2px;
+  }
+  .pf-sub {
+    font-size: 0.65rem;
+    letter-spacing: 0.28em;
+    color: #7ec832;
+    text-transform: uppercase;
+    margin-top: 4px;
+    font-weight: 400;
+  }
+
+  .pf-body { padding: 2rem; }
+
+  .pf-dots {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    margin-bottom: 2rem;
+  }
+  .pf-dot { width: 6px; height: 6px; border-radius: 50%; background: #2e3a2e; transition: background 0.3s; }
+  .pf-dot.active { background: #7ec832; }
+  .pf-dot.done { background: #4a7a1a; }
+
+  .pf-qlabel {
+    font-size: 0.65rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #7ec832;
+    margin-bottom: 0.6rem;
+  }
+  .pf-qtext {
+    font-family: 'Raleway', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 400;
+    line-height: 1.45;
+    color: #dde8dd;
+    margin-bottom: 1.5rem;
+  }
+
+  .pf-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid #2e3a2e;
+    border-radius: 12px;
+    cursor: pointer;
+    background: #1f281f;
+    margin-bottom: 8px;
+    user-select: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .pf-option:hover { border-color: #7ec832; background: #243024; }
+  .pf-option.sel { border-color: #7ec832; background: #243024; }
+
+  .pf-radio {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid #4a6a4a;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+  .pf-option.sel .pf-radio { border-color: #7ec832; background: #7ec832; }
+  .pf-option.sel .pf-radio::after {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #141914;
+    display: block;
+  }
+
+  .pf-otext { font-size: 0.9rem; color: #b8c8b8; line-height: 1.3; }
+  .pf-option.sel .pf-otext { color: #7ec832; }
+
+  .pf-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1.5rem;
+  }
+  .pf-back {
+    font-size: 0.8rem;
+    color: #8aaa8a;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: 'Lato', sans-serif;
+    padding: 10px 0;
+  }
+  .pf-back:hover { color: #7ec832; }
+
+  .pf-spinner {
+    width: 40px; height: 40px;
+    border: 3px solid #2e3a2e;
+    border-top-color: #7ec832;
+    border-radius: 50%;
+    margin: 3rem auto 1.25rem;
+    animation: spin 0.85s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .pf-loading-text {
+    text-align: center;
+    font-family: 'Raleway', sans-serif;
+    font-size: 1rem;
+    color: #7ec832;
+    font-weight: 300;
+    letter-spacing: 0.08em;
+    padding-bottom: 3rem;
+  }
+
+  .pf-badge {
+    display: inline-block;
+    font-size: 0.62rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #141914;
+    background: #7ec832;
+    border-radius: 50px;
+    padding: 5px 16px;
+    margin-bottom: 1rem;
+    font-weight: 700;
+  }
+  .pf-kit-name {
+    font-family: 'Raleway', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 400;
+    color: #dde8dd;
+    margin-bottom: 0.5rem;
+  }
+  .pf-kit-desc {
+    font-size: 0.88rem;
+    color: #8aaa8a;
+    line-height: 1.65;
+    margin-bottom: 1.25rem;
+  }
+  .pf-divider { height: 1px; background: #2a342a; margin: 1.25rem 0; }
+
+  .pf-protocol-box {
+    background: #141914;
+    border: 1px solid #2e3a2e;
+    border-radius: 14px;
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+  .pf-protocol-title {
+    font-size: 0.62rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #4a7a1a;
+    margin-bottom: 0.75rem;
+  }
+  .pf-protocol-content {
+    font-size: 0.85rem;
+    color: #9ab89a;
+    line-height: 1.8;
+    white-space: pre-wrap;
+  }
+
+  .pf-wa-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 16px;
+    background: #25d366;
+    color: white;
+    border: none;
+    border-radius: 50px;
+    font-family: 'Raleway', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .pf-wa-btn:hover { background: #1ab955; }
+
+  .pf-restart {
+    display: block;
+    text-align: center;
+    width: 100%;
+    margin-top: 14px;
+    font-size: 0.78rem;
+    color: #3a5a3a;
+    cursor: pointer;
+    background: none;
+    border: none;
+    font-family: 'Lato', sans-serif;
+    padding-bottom: 0.5rem;
+  }
+  .pf-restart:hover { color: #7ec832; }
+
+  .pf-error {
+    text-align: center;
+    color: #e07050;
+    font-size: 0.85rem;
+    padding: 2rem 1rem;
+    line-height: 1.6;
+  }
+
+  .pf-intro {
+    text-align: center;
+    padding: 1rem 0 1.75rem;
+  }
+  .pf-intro-title {
+    font-family: 'Raleway', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 400;
+    color: #dde8dd;
+    margin-bottom: 0.75rem;
+    line-height: 1.3;
+  }
+  .pf-intro-title span { color: #7ec832; }
+  .pf-intro-text {
+    font-size: 0.9rem;
+    color: #8aaa8a;
+    line-height: 1.65;
+    max-width: 380px;
+    margin: 0 auto 1.75rem;
+  }
+  .pf-intro-btn {
+    font-family: 'Raleway', sans-serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 600;
+    border-radius: 50px;
+    padding: 14px 36px;
+    border: none;
+    background: #7ec832;
+    color: #141914;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .pf-intro-btn:hover { background: #6ab020; }
+
+  @media (max-width: 480px) {
+    body { padding: 0; align-items: flex-start; }
+    .pf-wrap { border-radius: 0; min-height: 100vh; }
+    .pf-body { padding: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="pf-wrap">
+  <div class="pf-header">
+    <div class="pf-logo-text">Pap<span class="pf-logo-dot"></span>ula <span>Food</span></div>
+    <div class="pf-sub">Industrial Kitchen</div>
+  </div>
+  <div class="pf-body">
+    <div id="pfDots" class="pf-dots"></div>
+    <div id="pfContent"></div>
+  </div>
+</div>
+
+<script>
+  // ========================================================
+  // CONFIGURAÇÃO — edite aqui antes de publicar
+  // ========================================================
+  var WHATSAPP_NUMBER = "5511999999999"; // Troque pelo seu número (só dígitos, com DDI)
+  var CUPOM = "LANCAMENTO10";            // Cupom de desconto (deixe vazio "" para não mostrar)
+  // ========================================================
+
+  var qs = [
+    { label: "Objetivo", text: "Qual é o seu principal objetivo agora?", opts: ["Ganhar massa muscular e força","Emagrecer e definir o corpo","Melhorar o intestino e desinflamar","Ter mais energia e disposição no dia a dia","Manter a saúde geral e me alimentar melhor"] },
+    { label: "Rotina", text: "Como é a sua rotina de exercícios?", opts: ["Treino pesado quase todos os dias","Treino moderado 3–4x por semana","Faço atividade leve como caminhada ou yoga","Estou começando ou não pratico exercícios"] },
+    { label: "Alimentação", text: "Como você descreveria sua alimentação hoje?", opts: ["Saudável, mas quero otimizar a proteína","Razoável — como bem mas tenho deslizes","Preciso de um reset completo","Tenho restrições alimentares (lactose, glúten etc.)"] },
+    { label: "Prioridade", text: "O que você mais valoriza na hora de se alimentar bem?", opts: ["Praticidade — rápido e sem complicação","Resultado — foco em proteína e macros","Bem-estar digestivo — intestino e inflamação","Sabor — precisa ser gostoso pra funcionar"] },
+    { label: "Dificuldade", text: "Quando você mais peca na proteína durante o dia?", opts: ["Manhã / café da manhã","Almoço","Lanche da tarde","Jantar ou noite","Em todos os momentos"] }
+  ];
+
+  var ans = [];
+  var cur = 0;
+
+  function pick(i) {
+    document.querySelectorAll('.pf-option').forEach(function(o) { o.classList.remove('sel'); });
+    document.querySelectorAll('.pf-option')[i].classList.add('sel');
+    ans[cur] = qs[cur].opts[i];
+    setTimeout(function() {
+      if (cur < qs.length - 1) { cur++; render(); }
+      else { showLoading(); fetchKit(); }
+    }, 350);
+  }
+
+  function goBack() { if (cur > 0) { cur--; render(); } }
+
+  function dots() {
+    var el = document.getElementById('pfDots');
+    el.innerHTML = '';
+    for (var i = 0; i < qs.length; i++) {
+      var d = document.createElement('div');
+      d.className = 'pf-dot' + (i < cur ? ' done' : i === cur ? ' active' : '');
+      el.appendChild(d);
+    }
+  }
+
+  function render() {
+    dots();
+    var q = qs[cur];
+    var html = '<div class="pf-qlabel">' + q.label + '</div>';
+    html += '<div class="pf-qtext">' + q.text + '</div>';
+    for (var i = 0; i < q.opts.length; i++) {
+      html += '<div class="pf-option" onclick="pick(' + i + ')"><div class="pf-radio"></div><div class="pf-otext">' + q.opts[i] + '</div></div>';
+    }
+    html += '<div class="pf-nav">';
+    html += cur > 0 ? '<button class="pf-back" onclick="goBack()">← Voltar</button>' : '<div></div>';
+    html += '</div>';
+    document.getElementById('pfContent').innerHTML = html;
+  }
+
+  function showLoading() {
+    var msgs = ["Analisando seu perfil...","Encontrando seu kit ideal...","Preparando suas dicas..."];
+    var i = 0;
+    document.getElementById('pfDots').innerHTML = '';
+    document.getElementById('pfContent').innerHTML = '<div class="pf-spinner"></div><div class="pf-loading-text" id="pfLmsg">' + msgs[0] + '</div>';
+    window._pfi = setInterval(function() {
+      i = (i + 1) % msgs.length;
+      var el = document.getElementById('pfLmsg');
+      if (el) el.textContent = msgs[i];
+    }, 1800);
+  }
+
+  function fetchKit() {
+    fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        messages: [{
+          role: "user",
+          content: "Você é especialista em nutrição da Papoula Food, marca brasileira de kits proteicos. Analise o perfil abaixo e recomende o kit mais adequado.\n\nRESPOSTAS DO CLIENTE:\n1. Objetivo: " + ans[0] + "\n2. Exercícios: " + ans[1] + "\n3. Alimentação: " + ans[2] + "\n4. Prioridade: " + ans[3] + "\n5. Dificuldade: " + ans[4] + "\n\nKITS DISPONÍVEIS (escolha apenas UM):\n- Kit Shots\n- Kit Shakes Proteicos\n- Kit Sopas Proteicas\n- Kit Caldo de Ossos de Frango\n- Kit Caldo de Ossos Bovino\n- Kit Snacks Proteicos\n- Kit Iogurte de Coco\n- Kit Reset\n- Kit Intestino Saudável\n\nO protocolo deve ser específico para o kit recomendado — dicas práticas de como usar no cotidiano, sem numeração de dias, máximo 120 palavras.\n\nResponda SOMENTE com JSON válido, sem texto antes ou depois, sem markdown:\n{\"kit\":\"nome exato do kit\",\"motivo\":\"2 frases curtas e personalizadas\",\"protocolo\":\"dicas práticas de uso\",\"whatsapp\":\"1 frase curta e natural para o cliente pedir o kit pelo WhatsApp\"}"
+        }]
+      })
+    })
+    .then(function(r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    })
+    .then(function(d) {
+      clearInterval(window._pfi);
+      var txt = (d.content && d.content[0]) ? d.content[0].text : "";
+      var match = txt.match(/\{[\s\S]*\}/);
+      if (!match) throw new Error("JSON inválido");
+      var res = JSON.parse(match[0]);
+      showResult(res);
+    })
+    .catch(function(e) {
+      clearInterval(window._pfi);
+      document.getElementById('pfContent').innerHTML =
+        '<div class="pf-error">Ops, algo deu errado.<br>Tente novamente em instantes.</div>' +
+        '<button class="pf-restart" onclick="restart()">Tentar novamente</button>';
+    });
+  }
+
+  function showResult(r) {
+    var waText = r.whatsapp || "Oi! Fiz o quiz da Papoula Food, meu kit recomendado foi " + r.kit + ". Quero saber mais!";
+    if (CUPOM) waText += " Meu cupom é " + CUPOM + ".";
+    var wa = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(waText);
+
+    var cupomHtml = CUPOM
+      ? '<div style="background:#1f281f;border:1px dashed #4a7a1a;border-radius:10px;padding:12px 16px;margin-bottom:1.25rem;text-align:center;"><span style="font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:#4a7a1a;display:block;margin-bottom:4px;">Seu cupom de lançamento</span><span style="font-family:Raleway,sans-serif;font-size:1.3rem;font-weight:600;color:#7ec832;letter-spacing:0.15em;">' + CUPOM + '</span><span style="font-size:0.75rem;color:#6a8a6a;display:block;margin-top:2px;">10% de desconto no primeiro pedido</span></div>'
+      : '';
+
+    document.getElementById('pfDots').innerHTML = '';
+    document.getElementById('pfContent').innerHTML =
+      '<div class="pf-badge">Kit ideal para você</div>' +
+      '<div class="pf-kit-name">' + r.kit + '</div>' +
+      '<div class="pf-kit-desc">' + r.motivo + '</div>' +
+      '<div class="pf-divider"></div>' +
+      '<div class="pf-protocol-box"><div class="pf-protocol-title">Como usar esse kit</div><div class="pf-protocol-content">' + r.protocolo + '</div></div>' +
+      cupomHtml +
+      '<button class="pf-wa-btn" onclick="window.open(\'' + wa + '\',\'_blank\')">' +
+      '<svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>' +
+      'Quero esse kit</button>' +
+      '<button class="pf-restart" onclick="restart()">Refazer o quiz</button>';
+  }
+
+  function restart() { ans = []; cur = 0; showIntro(); }
+
+  function showIntro() {
+    document.getElementById('pfDots').innerHTML = '';
+    document.getElementById('pfContent').innerHTML =
+      '<div class="pf-intro">' +
+      '<div class="pf-intro-title">Descubra seu <span>kit ideal</span> 🌿</div>' +
+      '<div class="pf-intro-text">Responda 5 perguntas rápidas e a nossa IA encontra o kit proteico perfeito para o seu objetivo, com dicas personalizadas de como usar.</div>' +
+      '<button class="pf-intro-btn" onclick="render()">Começar →</button>' +
+      '</div>';
+  }
+
+  showIntro();
+</script>
+</body>
+</html>
